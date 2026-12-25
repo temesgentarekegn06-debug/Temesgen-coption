@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abyssinica+SIL&family=Menbere:wght@700&family=Noto+Sans+Ethiopic:wght@700;900&family=Noto+Serif+Ethiopic:wght@700&display=swap">
+<title>Temesgen Caption</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111418;color:#eef;font:16px/1.5 system-ui,"Noto Sans Ethiopic",sans-serif;padding:14px;max-width:640px;margin:auto}
+h1{font-size:22px;margin:4px 0 12px}
+section{background:#1b2028;border-radius:14px;padding:14px;margin-bottom:12px}
+input,textarea,button{font:inherit;border-radius:10px;border:1px solid #394150;background:#111418;color:#eef;padding:10px}
+input[type=password],textarea,.wide{width:100%}
+button{background:#f5c518;color:#111;border:0;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4}
+small{color:#9aa4b5}
+a{color:#f5c518}
+#stage{position:relative;display:none;margin-top:10px}
+video{width:100%;max-height:60vh;display:block;background:#000;border-radius:10px}
+#overlay{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+select{font:inherit;width:100%;border-radius:10px;border:1px solid #394150;background:#111418;color:#eef;padding:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cue{border-top:1px solid #394150;padding:10px 0}
+.times{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.times input{width:84px;padding:6px}
+.times button{padding:6px 12px;background:#394150;color:#eef}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#status{margin-top:8px;color:#f5c518;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>🎬 Temesgen Caption</h1>
+
+<section>
+<b>1. የ Gemini API ቁልፍ</b>
+<input id="key" type="password" placeholder="ቁልፍዎን እዚህ ይለጥፉ" autocomplete="off">
+<small>ቁልፉን ከ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> ያግኙ። በዚህ ስልክ ላይ ይቀመጣል።</small>
+</section>
+
+<section>
+<b>2. ቪዲዮ ይምረጡ</b><br>
+<input id="file" class="wide" type="file" accept="video/*,audio/*">
+<div id="stage"><video id="video" controls playsinline></video><canvas id="overlay"></canvas></div>
+<div class="row"><button id="go" disabled>ካፕሽን ፍጠር</button></div>
+<small>ድምፁ ወደ Google ይላካል። በነፃ ደረጃ Google መረጃውን ለአገልግሎቱ ማሻሻያ ሊጠቀምበት ስለሚችል ሚስጥራዊ ቪዲዮ አይጠቀሙ።</small>
+<div id="status"></div>
+</section>
+
+<section>
+<b>የ Subtitle አማራጮች</b>
+<div class="opts">
+<label>ስታይል<select id="style"><option value="outline">ነጭ ከጥቁር ጠርዝ</option><option value="yellow">ቢጫ</option><option value="box">ጥቁር ሳጥን</option><option value="white">ነጭ ሳጥን</option><option value="word">ቃል የሚያደምቅ (TikTok)</option><option value="one">አንድ ቃል በአንድ ጊዜ</option><option value="neon">ኒዮን</option><option value="3d">3D ጥላ</option><option value="gold">ወርቃማ</option><option value="fire">እሳት</option><option value="green">አረንጓዴ ሳጥን</option><option value="red">ቀይ ሳጥን</option><option value="flag">አረንጓዴ ቢጫ ቀይ</option><option value="hollow">ክፍት ፊደል</option><option value="css">ከ website የመጣ (CSS)</option></select></label>
+<label>ፎንት<select id="font"><option value="700|Noto Sans Ethiopic">መደበኛ</option><option value="900|Noto Sans Ethiopic">ወፍራም</option><option value="700|Noto Serif Ethiopic">ሰሪፍ</option><option value="400|Abyssinica SIL">ባህላዊ</option><option value="700|Menbere">መንበረ</option></select></label>
+<label>እንቅስቃሴ<select id="fx"><option value="">የለም</option><option value="pop">ዘሎ መውጣት</option><option value="fade">ቀስ ብሎ መታየት</option><option value="slide">ከታች መምጣት</option><option value="type">እየተጻፈ መውጣት</option><option value="bounce">ማንጠር</option><option value="shake">መንቀጥቀጥ</option></select></label>
+<label>መጠን<select id="size"><option value="0.05">ትንሽ</option><option value="0.065" selected>መካከለኛ</option><option value="0.085">ትልቅ</option><option value="0.11">በጣም ትልቅ</option></select></label>
+<label>ቦታ<select id="pos"><option value="0.15">ላይ</option><option value="0.5">መሃል</option><option value="0.8" selected>ታች</option></select></label>
+<label>የመስመር ርዝመት<select id="len"><option value="15">አጭር</option><option value="30" selected>መካከለኛ</option><option value="50">ረጅም</option></select></label>
+</div>
+<p><b>ከ website ፎንት ወይም effect ጨምር</b></p>
+<label>ያወረዱት የፎንት ፋይል (.ttf .otf .woff)<input id="ffile" class="wide" type="file" accept=".ttf,.otf,.woff,.woff2"></label>
+<div class="row"><input id="furl" class="wide" placeholder="Google Fonts ወይም የፎንት ፋይል ሊንክ"><button id="fadd">ፎንቱን ጨምር</button></div>
+<p><b>የተዘጋጁ effect (ይምረጡ ብቻ)</b></p>
+<select id="preset"><option value="">— ይምረጡ —</option></select>
+<p><b>የራስዎን effect ይስሩ</b></p>
+<div class="opts">
+<label>የፊደል ቀለም<input type="color" id="tc" class="wide" value="#ffffff"></label>
+<label>የጠርዝ ቀለም<input type="color" id="sc" class="wide" value="#000000"></label>
+<label>የጠርዝ ውፍረት<input type="range" id="sw" class="wide" min="0" max="6" step="0.5" value="2"></label>
+<label>የጥላ ቀለም<input type="color" id="hc" class="wide" value="#000000"></label>
+<label>የጥላ ርቀት<input type="range" id="hd" class="wide" min="0" max="10" value="3"></label>
+<label>የጥላ ብዥታ<input type="range" id="hb" class="wide" min="0" max="30" value="4"></label>
+</div>
+<div class="row"><textarea id="css" rows="3" placeholder="color: #fff;&#10;text-shadow: 2px 2px 0 #f00, 4px 4px 0 #000;"></textarea><button id="capply">effect ተጠቀም</button></div>
+<small>የላቲን ብቻ ፎንት አማርኛውን አይቀይርም። «Ethiopic» የሚደግፍ ፎንት ይምረጡ።</small><br>
+<small>የመስመር ርዝመት ከቀየሩ በእጅ ያደረጉት ማስተካከያ ይጠፋል።</small>
+</section>
+
+<section>
+<b>3. አስተካክለው ያውርዱ</b>
+<div class="row">
+<button id="early">⏪ 0.2ሰ ቀድሞ</button>
+<button id="late">0.2ሰ ዘግይቶ ⏩</button>
+<button id="sync">👆 በመንካት ጊዜ አስተካክል</button>
+</div>
+<div class="row"><button id="tap" class="wide" style="display:none;padding:18px">መስመሩ ሲነገር ይንኩ</button></div>
+<div id="next"></div>
+<div id="list"><small>ገና ካፕሽን የለም።</small></div>
+<div class="row">
+<button id="add">+ መስመር</button>
+<button id="srt">SRT አውርድ</button>
+<button id="burn">ካፕሽን ያለበት ቪዲዮ</button>
+</div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const video=$('video');
+let cues=[],allWords=[],file=null,busy=false;
+
+try{$('key').value=localStorage.getItem('gkey')||''}catch(e){}
+$('key').oninput=()=>{try{localStorage.setItem('gkey',$('key').value.trim())}catch(e){}};
+const say=t=>$('status').textContent=t;
+
+$('file').onchange=e=>{
+  file=e.target.files[0]; if(!file)return;
+  URL.revokeObjectURL(video.src);
+  video.src=URL.createObjectURL(file);
+  $('stage').style.display='block';
+  $('go').disabled=false; cues=[]; allWords=[]; render(); say('');
+};
+
+// Decode the media and resample to 16 kHz mono
+async function getAudio(f){
+  const ac=new AudioContext();
+  const buf=await ac.decodeAudioData(await f.arrayBuffer());
+  ac.close();
+  const off=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000);
+  const s=off.createBufferSource(); s.buffer=buf; s.connect(off.destination); s.start();
+  return (await off.startRendering()).getChannelData(0);
+}
+
+// Split into ~60 s pieces, cutting at the quietest point so words stay whole
+function split(data){
+  const R=16000,out=[]; let start=0;
+  while(start<data.length){
+    let end=start+20*R;
+    if(end>=data.length) end=data.length;
+    else{
+      let best=end,min=Infinity;
+      for(let i=end-6*R;i<end;i+=R/10){
+        let sum=0; for(let j=i;j<i+R/10;j++) sum+=data[j]*data[j];
+        if(sum<min){min=sum;best=i+R/20}
+      }
+      end=best;
+    }
+    out.push({from:start,to:end}); start=end;
+  }
+  return out;
+}
+
+function wavBase64(x){
+  const v=new DataView(new ArrayBuffer(44+x.length*2));
+  const str=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF');v.setUint32(4,36+x.length*2,true);str(8,'WAVEfmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  str(36,'data');v.setUint32(40,x.length*2,true);
+  for(let i=0;i<x.length;i++) v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);
+  const b=new Uint8Array(v.buffer); let s='';
+  for(let i=0;i<b.length;i+=32768) s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));
+  return btoa(s);
+}
+
+async function transcribe(b64,tries=0){
+  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':$('key').value.trim()},
+    body:JSON.stringify({
+      model:'gemini-transcribe-1',
+      store:false,
+      input:[{type:'audio',data:b64,mime_type:'audio/wav'}],
+      generation_config:{transcription_config:{mode:{type:'verbatim',timestamp_granularities:['word']}}}
+    })
+  });
+  const json=await res.json().catch(()=>({}));
+  if(res.status===429 && tries<3){say('የነፃ ገደብ ስለሞላ 30 ሰከንድ ይጠብቃል…');await new Promise(r=>setTimeout(r,30000));return transcribe(b64,tries+1)}
+  if(!res.ok) throw new Error(res.status+': '+(json.error?.message||'የ API ስህተት'));
+  const content=(json.steps||[]).flatMap(s=>s.content||[]);
+  const words=content.flatMap(c=>c.annotations||[]).filter(a=>a.type==='word_info');
+  if(!words.length && content.some(c=>c.text?.trim())) throw new Error('ጽሑፍ ተመልሷል ግን ጊዜ (timestamp) የለውም።');
+  return words;
+}
+
+const sec=v=>typeof v==='object'&&v?Number(v.seconds||0)+(v.nanos||0)/1e9:parseFloat(v)||0;
+
+function group(words){
+  const out=[]; let c=null;
+  for(const w of words){
+    const t=(w.text||w.word||'').trim(); if(!t)continue;
+    if(c && (w.s-c.end>0.7 || (c.text+' '+t).length>+$('len').value || w.e-c.start>3.5 || /[።?!፧]$/.test(c.text))){out.push(c);c=null}
+    if(!c) c={start:w.s,end:w.e,text:t};
+    else{c.text+=' '+t;c.end=w.e}
+  }
+  if(c)out.push(c);
+  return out;
+}
+
+$('go').onclick=async()=>{
+  if(!$('key').value.trim()) return say('መጀመሪያ API ቁልፍ ያስገቡ።');
+  const selected=file; busy=true; $('go').disabled=$('file').disabled=true;
+  try{
+    say('ድምፁ እየተዘጋጀ ነው…');
+    const audio=await getAudio(selected).catch(()=>{throw new Error('የዚህን ፋይል ድምፅ ማንበብ አልተቻለም። MP4 ይሞክሩ።')});
+    const parts=split(audio), words=[];
+    for(let i=0;i<parts.length;i++){
+      say(`እየተጻፈ ነው… ${i+1}/${parts.length}`);
+      const {from,to}=parts[i];
+      for(const w of await transcribe(wavBase64(audio.subarray(from,to))))
+        words.push({...w,s:from/16000+sec(w.start_offset??w.startOffset),e:from/16000+sec(w.end_offset??w.endOffset)});
+      allWords=words; cues=group(words); render();
+    }
+    say(cues.length?'ተጠናቋል ✅ ቃላቱን ያረጋግጡ።':'ንግግር አልተገኘም።');
+  }catch(e){say('ስህተት፦ '+e.message)}
+  busy=false; $('go').disabled=$('file').disabled=false;
+};
+
+function render(){
+  const L=$('list'); L.innerHTML=cues.length?'':'<small>ገና ካፕሽን የለም።</small>';
+  cues.forEach((c,i)=>{
+    const d=document.createElement('div'); d.className='cue';
+    d.innerHTML='<div class="times"><input type="number" step="0.1" min="0"><input type="number" step="0.1" min="0"><button>▶</button><button>✕</button></div><textarea rows="2"></textarea>';
+    const [a,b]=d.querySelectorAll('input'),[p,x]=d.querySelectorAll('button'),t=d.querySelector('textarea');
+    a.value=c.start.toFixed(1); b.value=c.end.toFixed(1); t.value=c.text;
+    a.onchange=()=>c.start=+a.value; b.onchange=()=>c.end=+b.value; t.oninput=()=>c.text=t.value;
+    p.onclick=()=>{video.currentTime=c.start;video.play()};
+    x.onclick=()=>{cues.splice(i,1);render()};
+    L.appendChild(d);
+  });
+}
+function shift(d){
+  cues.forEach(c=>{c.start=Math.max(0,c.start+d);c.end=Math.max(c.start+0.1,c.end+d)});
+  allWords.forEach(w=>{w.s=Math.max(0,w.s+d);w.e=Math.max(0,w.e+d)});
+  render(); say(d<0?'ካፕሽኑ 0.2 ሰከንድ ቀድሞ ይወጣል።':'ካፕሽኑ 0.2 ሰከንድ ዘግይቶ ይወጣል።');
+}
+$('early').onclick=()=>shift(-0.2);
+$('late').onclick=()=>shift(0.2);
+
+// Tap-to-sync: the user taps as each line is spoken
+let tapAt=-1;
+function stopSync(){tapAt=-1;$('tap').style.display='none';$('next').textContent='';video.pause();render()}
+const showNext=()=>$('next').textContent='ቀጣይ፦ '+(cues[tapAt]?.text||'');
+$('sync').onclick=()=>{
+  if(tapAt>=0){restore();return stopSync()}
+  if(!cues.length)return say('ካፕሽን የለም።');
+  tapAt=0;video.currentTime=0;video.play();$('tap').style.display='block';showNext();
+  // park untapped lines past the end so only tapped ones show
+  cues.forEach(c=>{c.len=c.end-c.start;c.start+=1e5;c.end=c.start+c.len});
+  $('stage').scrollIntoView();
+};
+$('tap').onclick=()=>{
+  const t=Math.max(0,video.currentTime-0.15),c=cues[tapAt],prev=cues[tapAt-1];
+  if(prev)prev.end=Math.min(prev.start+Math.max(prev.len,4),t);
+  c.start=t;c.end=t+Math.max(c.len,1);
+  if(++tapAt>=cues.length){tapAt=-1;$('tap').style.display='none';$('next').textContent='';render();say('ጊዜው ተስተካክሏል ✅')}
+  else showNext();
+};
+// if stopped early, bring the untapped lines back after the last tapped one
+function restore(){
+  let t=cues[tapAt-1]?.end||0;
+  for(let i=tapAt;i<cues.length;i++){const c=cues[i];c.start=Math.max(t,c.start-1e5);c.end=c.start+c.len;t=c.end}
+}
+video.addEventListener('ended',()=>{if(tapAt>=0){restore();stopSync()}});
+
+$('add').onclick=()=>{const t=video.currentTime||0;cues.push({start:t,end:t+2,text:''});cues.sort((a,b)=>a.start-b.start);render()};
+
+const current=()=>cues.find(c=>video.currentTime>=c.start&&video.currentTime<c.end);
+
+['style','size','pos','font','fx'].forEach(id=>{
+  try{const v=localStorage.getItem('cap_'+id); if(v)$(id).value=v}catch(e){}
+  $(id).onchange=()=>{try{localStorage.setItem('cap_'+id,$(id).value)}catch(e){} if(id==='font')loadFont()};
+});
+function loadFont(){const [w,f]=$('font').value.split('|');document.fonts?.load(`${w} 40px "${f}"`,'ሀለ').catch(()=>{})}
+loadFont();
+$('len').onchange=()=>{
+  if(!allWords.length||busy)return;
+  if(!confirm('ካፕሽኑ እንደገና ይከፋፈላል። በእጅ ያስተካከሉት ይጠፋል። ይቀጥል?'))return;
+  cues=group(allWords); render();
+};
+
+// Fonts added by the user
+function addFont(family){
+  const o=new Option(family,'400|'+family); $('font').add(o); o.selected=true; loadFont(); say('ፎንቱ ተጨምሯል ✅');
+}
+async function faceFrom(source,name){
+  const f=new FontFace(name,source); await f.load(); document.fonts.add(f); addFont(name);
+}
+$('ffile').onchange=async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  try{await faceFrom(await f.arrayBuffer(),f.name.replace(/\.\w+$/,'').replace(/["|]/g,''))}
+  catch(x){say('ይህን የፎንት ፋይል ማንበብ አልተቻለም። ZIP ከሆነ መጀመሪያ ይክፈቱት።')}
+};
+$('fadd').onclick=async()=>{
+  const v=$('furl').value.trim(), url=(v.match(/https:\/\/[^"'\s)<>]+/)||[])[0];
+  if(!url)return say('በ https:// የሚጀምር ሊንክ ያስገቡ።');
+  try{
+    const u=new URL(url);
+    const name=u.searchParams.get('family')?.split(':')[0] || (u.pathname.match(/specimen\/([^/]+)/)||[])[1]?.replace(/\+/g,' ');
+    if(name && /^fonts\.(googleapis|google)\.com$/.test(u.hostname)){
+      const l=document.createElement('link'); l.rel='stylesheet';
+      l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(name).replace(/%20/g,'+');
+      await new Promise((ok,no)=>{l.onload=ok;l.onerror=no;document.head.appendChild(l)});
+      await document.fonts.load(`40px "${name}"`,'ሀለ'); addFont(name);
+    }else await faceFrom(`url("${u.href}")`,'ፎንት '+($('font').length+1));
+  }catch(x){say('ከዚህ ሊንክ ፎንት መጫን አልተቻለም። ፋይሉን አውርደው ከላይ ይምረጡት።')}
+};
+
+// CSS copied from a text-effect website: color, text-shadow, -webkit-text-stroke
+let custom={color:'#fff',shadows:[],stroke:null};
+function parseCss(text){
+  const d=document.createElement('div').style;
+  d.cssText=(text.includes('{')?text.slice(text.indexOf('{')+1,text.indexOf('}')):text);
+  const px=v=>(v.endsWith('em')?parseFloat(v)*48:parseFloat(v))||0;
+  const shadows=(d.textShadow&&d.textShadow!=='none'?d.textShadow.split(/,(?![^(]*\))/):[]).map(p=>{
+    const color=(p.match(/(rgba?|hsla?)\([^)]*\)|#[0-9a-f]+/i)||p.match(/\b[a-z]{3,}\b(?![^ ]*\d)/i)||['#000'])[0];
+    const n=p.replace(color,'').trim().split(/\s+/).map(px);
+    return {color,x:n[0]||0,y:n[1]||0,blur:n[2]||0};
+  });
+  const sw=d.webkitTextStrokeWidth, stroke=sw?{width:px(sw),color:d.webkitTextStrokeColor||'#000'}:null;
+  if(!d.color&&!shadows.length&&!stroke)return null;
+  return {color:d.color||'#fff',shadows,stroke};
+}
+function applyCss(){
+  const c=parseCss($('css').value);
+  if(!c)return false;
+  custom=c; try{localStorage.setItem('cap_css',$('css').value)}catch(e){} return true;
+}
+try{$('css').value=localStorage.getItem('cap_css')||''}catch(e){}
+applyCss();
+$('capply').onclick=()=>{
+  if(!applyCss())return say('CSS ማንበብ አልተቻለም። color ወይም text-shadow ያለበትን ይለጥፉ።');
+  $('style').value='css'; $('style').onchange(); say('effect ተተግብሯል ✅');
+};
+
+// Ready-made effects: name, color, text-shadow, stroke
+const PRESETS=[
+  ['ክላሲክ','#fff','2px 2px 4px #000','1px #000'],
+  ['ቢጫ ፖፕ','#ffe100','4px 4px 0 #000','2px #000'],
+  ['ኒዮን ሰማያዊ','#fff','0 0 6px #0ff, 0 0 14px #0ff, 0 0 26px #08f',''],
+  ['ኒዮን ሮዝ','#fff','0 0 6px #f0a, 0 0 14px #f0a, 0 0 26px #f06',''],
+  ['ኒዮን አረንጓዴ','#eaffea','0 0 6px #0f6, 0 0 16px #0f6, 0 0 28px #0a4',''],
+  ['ሬትሮ','#ffe9a8','3px 3px 0 #ff6b35, 6px 6px 0 #c1121f, 9px 9px 0 #3d0c11',''],
+  ['3D ነጭ','#fff','1px 1px 0 #ccc, 2px 2px 0 #bbb, 3px 3px 0 #aaa, 4px 4px 0 #999, 6px 6px 8px #000',''],
+  ['ኮሚክ','#fff','5px 5px 0 #000','3px #000'],
+  ['እሳት','#fff3b0','0 0 4px #ff0, 0 -4px 10px #f80, 0 -8px 18px #f00',''],
+  ['በረዶ','#e8fbff','0 0 8px #7df, 2px 2px 3px #036','1px #27a'],
+  ['ሲኒማ','#f5f5f5','0 2px 8px #000',''],
+  ['ባለ ሁለት ቀለም','#fff','-3px 0 0 #0ff, 3px 0 0 #f0f',''],
+  ['ቀይ ጠርዝ','#fff','3px 3px 6px #000','3px #d00000'],
+  ['ኢትዮጵያ','#ffe100','3px 3px 0 #078930, 6px 6px 0 #da121a','1px #000']
+];
+PRESETS.forEach((p,i)=>$('preset').add(new Option(p[0],i)));
+function useCss(color,shadow,stroke){
+  $('css').value=`color: ${color};`+(shadow?`\ntext-shadow: ${shadow};`:'')+(stroke?`\n-webkit-text-stroke: ${stroke};`:'');
+  $('capply').onclick();
+}
+$('preset').onchange=()=>{const p=PRESETS[$('preset').value]; if(p)useCss(p[1],p[2],p[3])};
+['tc','sc','sw','hc','hd','hb'].forEach(id=>$(id).oninput=()=>{
+  const d=+$('hd').value,b=+$('hb').value,w=+$('sw').value;
+  $('preset').value='';
+  useCss($('tc').value, d||b?`${d}px ${d}px ${b}px ${$('hc').value}`:'', w?`${w}px ${$('sc').value}`:'');
+});
+
+// One renderer for both the preview and the exported video
+function drawCaption(g,W,H){
+  const c=current(); if(!c||!c.text.trim())return;
+  const st=$('style').value, size=Math.round(Math.min(W,H)*+$('size').value);
+  const [weight,family]=$('font').value.split('|');
+  g.font=`${weight} ${size}px "${family}","Noto Sans Ethiopic",sans-serif`;
+  g.textAlign='left'; g.textBaseline='middle'; g.lineJoin='round';
+  let words=c.text.trim().split(/\s+/);
+  // word timing is estimated from word length, so it still works after edits
+  const total=words.join('').length, p=(video.currentTime-c.start)/(c.end-c.start)*total;
+  let active=0,n=0;
+  for(;active<words.length-1;active++){n+=words[active].length;if(p<n)break}
+  if(st==='one'){words=[words[active]];active=0}
+  const sp=g.measureText(' ').width, lines=[[]];
+  words.forEach((w,i)=>{
+    const l=lines[lines.length-1];
+    if(l.length&&g.measureText(l.map(x=>x.w).concat(w).join(' ')).width>W*0.9) lines.push([{w,i}]);
+    else l.push({w,i});
+  });
+  const lh=size*1.35, block=lines.length*lh;
+  const top=Math.max(size*.3,Math.min(H-block-size*.3,H*+$('pos').value-block/2));
+  const fx=$('fx').value, age=Math.max(0,video.currentTime-c.start), k0=Math.min(1,age/0.25);
+  g.save();
+  const cx=W/2, cy=top+block/2;
+  if(fx==='fade') g.globalAlpha=k0;
+  if(fx==='slide'){g.globalAlpha=k0;g.translate(0,(1-k0)*size*1.5)}
+  if(fx==='pop'){const z=k0<1?0.5+0.5*k0+Math.sin(k0*Math.PI)*0.2:1;g.translate(cx,cy);g.scale(z,z);g.translate(-cx,-cy)}
+  if(fx==='bounce') g.translate(0,-Math.abs(Math.sin(age*9))*size*Math.max(0,1-age)*0.8);
+  if(fx==='shake'&&age<0.5) g.translate(Math.sin(age*60)*size*0.15*(1-age*2),0);
+  let shown=fx==='type'?Math.ceil(Array.from(words.join('')).length*Math.min(1,age/Math.max(0.3,(c.end-c.start)*0.6))):Infinity;
+  lines.forEach((l,k)=>{
+    const width=g.measureText(l.map(x=>x.w).join(' ')).width, y=top+lh*(k+.5);
+    let x=(W-width)/2;
+    const bg={box:'rgba(0,0,0,.75)',white:'#fff',green:'#0a7d3b',red:'#c8102e'}[st];
+    if(bg){
+      g.fillStyle=bg;
+      g.fillRect(x-size*.3,y-lh/2,width+size*.6,lh);
+    }
+    for(const {w,i} of l){
+      const chars=Array.from(w), t=chars.slice(0,Math.max(0,shown)).join(''); shown-=chars.length;
+      g.shadowBlur=g.shadowOffsetX=g.shadowOffsetY=0;
+      if(['outline','yellow','word','one','gold','fire','flag'].includes(st)){g.lineWidth=size/5;g.strokeStyle='#000';g.strokeText(t,x,y)}
+      if(st==='3d'){g.fillStyle='#d0006f';for(let d=Math.ceil(size/8);d>0;d--)g.fillText(t,x+d,y+d)}
+      if(st==='neon'){g.shadowColor='#f0f';g.shadowBlur=size/3}
+      let color=st==='yellow'||st==='one'||(st==='word'&&i===active)?'#ffe100':st==='white'?'#111':'#fff';
+      if(st==='flag') color=['#2ecc40','#ffe100','#ff3b30'][i%3];
+      if(st==='gold'||st==='fire'){
+        color=g.createLinearGradient(0,y-size/2,0,y+size/2);
+        color.addColorStop(0,st==='gold'?'#fff6b0':'#ffe100');color.addColorStop(1,st==='gold'?'#c58a00':'#ff2a00');
+      }
+      if(st==='css'){
+        const k=size/48; color=custom.color;
+        g.fillStyle=color;
+        for(const h of [...custom.shadows].reverse()){
+          g.shadowColor=h.color;g.shadowOffsetX=h.x*k;g.shadowOffsetY=h.y*k;g.shadowBlur=h.blur*k;g.fillText(t,x,y);
+        }
+        g.shadowColor='transparent';g.shadowBlur=g.shadowOffsetX=g.shadowOffsetY=0;
+        if(custom.stroke){g.lineWidth=custom.stroke.width*k*2;g.strokeStyle=custom.stroke.color;g.strokeText(t,x,y)}
+      }
+      if(st==='hollow'){g.lineWidth=size/12;g.strokeStyle='#fff';g.shadowColor='#000';g.shadowBlur=size/5;g.strokeText(t,x,y)}
+      else{g.fillStyle=color;g.fillText(t,x,y)}
+      x+=g.measureText(w).width+sp;
+    }
+  });
+  g.restore();
+}
+(function tick(){
+  const o=$('overlay'), W=video.videoWidth, H=video.videoHeight;
+  if(W){
+    if(o.width!==W||o.height!==H){o.width=W;o.height=H}
+    const g=o.getContext('2d'); g.clearRect(0,0,W,H); drawCaption(g,W,H);
+  }
+  requestAnimationFrame(tick);
+})();
+video.onerror=()=>say('ይህ ቪዲዮ እዚህ መጫወት አልቻለም። ፋይሉን በ Chrome ይክፈቱ ወይም ሌላ ቪዲዮ ይሞክሩ።');
+
+function save(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+const stamp=s=>{const ms=Math.round(s*1000),p=(n,l=2)=>String(n).padStart(l,'0');
+  return `${p(ms/3600000|0)}:${p((ms/60000|0)%60)}:${p((ms/1000|0)%60)},${p(ms%1000,3)}`};
+$('srt').onclick=()=>{
+  if(!cues.length)return say('ካፕሽን የለም።');
+  const s=cues.map((c,i)=>`${i+1}\n${stamp(c.start)} --> ${stamp(c.end)}\n${c.text}\n`).join('\n');
+  save(new Blob([s],{type:'text/plain;charset=utf-8'}),'captions.srt');
+};
+
+// Burn captions into the video by re-recording it in real time
+let audioDest=null,audioCtx=null;
+$('burn').onclick=async()=>{
+  if(busy||!cues.length||!video.videoWidth) return say('ቪዲዮ እና ካፕሽን ያስፈልጋል።');
+  if(!window.MediaRecorder) return say('ይህ ብሮውዘር አይደግፍም። Chrome ይጠቀሙ።');
+  busy=true; $('burn').disabled=$('go').disabled=$('file').disabled=true;
+  const cv=document.createElement('canvas'),g=cv.getContext('2d');
+  cv.width=video.videoWidth; cv.height=video.videoHeight;
+  if(!audioCtx){
+    audioCtx=new AudioContext(); audioDest=audioCtx.createMediaStreamDestination();
+    const src=audioCtx.createMediaElementSource(video);
+    src.connect(audioDest); src.connect(audioCtx.destination);
+  }
+  await audioCtx.resume();
+  const stream=cv.captureStream(30);
+  audioDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5e6}),chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{
+    save(new Blob(chunks,{type}),'captioned.'+(type.includes('mp4')?'mp4':'webm'));
+    busy=false; $('burn').disabled=$('go').disabled=$('file').disabled=false; say('ቪዲዮው ወርዷል ✅');
+  };
+  const draw=()=>{
+    g.drawImage(video,0,0,cv.width,cv.height);
+    drawCaption(g,cv.width,cv.height);
+    if(!video.ended) requestAnimationFrame(draw);
+  };
+  video.pause();
+  if(video.currentTime>0){await new Promise(r=>{video.onseeked=r;video.currentTime=0});video.onseeked=null}
+  video.addEventListener('ended',()=>rec.stop(),{once:true});
+  say('ቪዲዮው እየተቀዳ ነው… እስኪያልቅ ስክሪኑን አይዝጉ።');
+  rec.start(); await video.play(); draw();
+};
+</script>
+</body>
+</html>
